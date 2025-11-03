@@ -1,0 +1,135 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>EMI Calculator App</title>
+
+  <!-- React and Babel CDN -->
+  <script src="https://unpkg.com/react@18/umd/react.development.js" crossorigin></script>
+  <script src="https://unpkg.com/react-dom@18/umd/react-dom.development.js" crossorigin></script>
+  <script src="https://unpkg.com/@babel/standalone/babel.min.js"></script>
+
+  <style>
+    body {
+      font-family: Arial, sans-serif;
+      background: linear-gradient(to right, #74ebd5, #acb6e5);
+      height: 100vh;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      margin: 0;
+    }
+    .container {
+      background: white;
+      padding: 30px;
+      border-radius: 15px;
+      box-shadow: 0 4px 10px rgba(0,0,0,0.2);
+      width: 350px;
+    }
+    h2 {
+      text-align: center;
+      color: #333;
+    }
+    input {
+      width: 100%;
+      padding: 10px;
+      margin: 8px 0;
+      border: 1px solid #ccc;
+      border-radius: 5px;
+      font-size: 16px;
+    }
+    button {
+      width: 100%;
+      padding: 10px;
+      background-color: #4CAF50;
+      color: white;
+      border: none;
+      border-radius: 5px;
+      cursor: pointer;
+      font-size: 16px;
+    }
+    button:hover {
+      background-color: #45a049;
+    }
+    .result {
+      margin-top: 20px;
+      background: #f3f3f3;
+      padding: 15px;
+      border-radius: 10px;
+    }
+  </style>
+</head>
+<body>
+  <div id="root"></div>
+
+  <script type="text/babel">
+    const { useState } = React;
+
+    function EMICalculator() {
+      const [loanAmount, setLoanAmount] = useState("");
+      const [annualRate, setAnnualRate] = useState("");
+      const [loanTenure, setLoanTenure] = useState("");
+      const [emi, setEmi] = useState(null);
+      const [totalInterest, setTotalInterest] = useState(null);
+
+      const calculateEMI = () => {
+        if (!loanAmount || !annualRate || !loanTenure) {
+          alert("Please fill all fields!");
+          return;
+        }
+        if (loanAmount <= 0 || annualRate <= 0 || loanTenure <= 0) {
+          alert("All values must be positive!");
+          return;
+        }
+
+        const P = parseFloat(loanAmount);
+        const R = parseFloat(annualRate) / 12 / 100;
+        const N = parseInt(loanTenure);
+
+        const emiValue = (P * R * Math.pow(1 + R, N)) / (Math.pow(1 + R, N) - 1);
+        const totalPayment = emiValue * N;
+        const totalInterestValue = totalPayment - P;
+
+        setEmi(emiValue.toFixed(2));
+        setTotalInterest(totalInterestValue.toFixed(2));
+      };
+
+      return (
+        <div className="container">
+          <h2>EMI Calculator</h2>
+          <input
+            type="number"
+            placeholder="Loan Amount"
+            value={loanAmount}
+            onChange={(e) => setLoanAmount(e.target.value)}
+          />
+          <input
+            type="number"
+            placeholder="Annual Interest Rate (%)"
+            value={annualRate}
+            onChange={(e) => setAnnualRate(e.target.value)}
+          />
+          <input
+            type="number"
+            placeholder="Loan Tenure (Months)"
+            value={loanTenure}
+            onChange={(e) => setLoanTenure(e.target.value)}
+          />
+          <button onClick={calculateEMI}>Calculate EMI</button>
+
+          {emi && (
+            <div className="result">
+              <p><strong>Loan Amount:</strong> ₹{loanAmount}</p>
+              <p><strong>Monthly EMI:</strong> ₹{emi}</p>
+              <p><strong>Total Interest:</strong> ₹{totalInterest}</p>
+            </div>
+          )}
+        </div>
+      );
+    }
+
+    ReactDOM.createRoot(document.getElementById("root")).render(<EMICalculator />);
+  </script>
+</body>
+</html>
